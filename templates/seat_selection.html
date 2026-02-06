@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Select Seats – {{ movie.title }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col lg:flex-row gap-8">
+  {# Left: Available timings #}
+  <div class="lg:w-48 flex-shrink-0">
+    <h2 class="text-sm font-semibold text-gray-400 mb-3">Available Timings</h2>
+    <div class="space-y-2">
+      {% for t in show_times %}
+        <a href="{{ url_for('seat_selection', movie_id=movie.movie_id, date=booking_date, time=t) }}" class="block w-full text-left px-4 py-2.5 rounded-lg border {% if t == show_time %}bg-primary border-primary text-white{% else %}border-gray-700 text-gray-300 hover:border-primary{% endif %}">
+          {{ t }}
+        </a>
+      {% endfor %}
+    </div>
+    <p class="text-xs text-gray-500 mt-4">{{ movie.title }}</p>
+    <p class="text-xs text-gray-500">{{ booking_date }} · {{ show_time }}</p>
+  </div>
+
+  {# Center: Seat grid #}
+  <div class="flex-1">
+    <h2 class="text-lg font-semibold mb-4">Select Your Seat!</h2>
+    <div class="inline-block bg-cardBg/80 border border-gray-800 rounded-2xl p-6">
+      <div class="text-center text-xs text-gray-500 mb-4 py-2 border border-gray-700 rounded-lg">Screen this way</div>
+      <div class="space-y-2">
+        {% for row in seat_rows %}
+          <div class="flex justify-center gap-1">
+            <span class="w-6 text-xs text-gray-500 flex items-center justify-center">{{ row }}</span>
+            {% for col in range(1, seat_cols + 1) %}
+              {% set seat_id = row ~ col %}
+              {% set seat = seat_grid | selectattr('seat_id', 'equalto', seat_id) | first %}
+              {% if seat %}
+                {% if seat.booked %}
+                  <button type="button" disabled class="w-8 h-8 rounded bg-gray-700 text-gray-500 cursor-not-allowed" title="{{ seat_id }} (booked)">{{ col }}</button>
+                {% else %}
+                  <button type="button" data-seat="{{ seat_id }}" class="seat-btn w-8 h-8 rounded border-2 border-gray-600 text-gray-300 hover:border-primary hover:bg-primary/20 transition">{{ col }}</button>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="flex flex-wrap gap-4 mt-6 text-xs text-gray-400">
+        <span class="flex items-center gap-1"><span class="w-4 h-4 rounded border-2 border-gray-600"></span> Available</span>
+        <span class="flex items-center gap-1"><span class="w-4 h-4 rounded bg-primary border-2 border-primary"></span> Selected</span>
+        <span class="flex items-center gap-1"><span class="w-4 h-4 rounded bg-gray-700"></span> Booked</span>
+      </div>
+    </div>
+
+    {# Form: hidden inputs + Book Now #}
+    <form id="booking-form" method="POST" action="{{ url_for('confirm_booking', movie_id=movie.movie_id) }}" class="mt-8">
+      <input type="hidden" name="booking_date" value="{{ booking_date }}" />
+      <input type="hidden" name="show_time" value="{{ show_time }}" />
+      <input type="hidden" name="seat_numbers" id="seat-numbers-input" value="" />
+      <div class="flex items-center gap-4 flex-wrap">
+        <p class="text-sm text-gray-300"><span id="selected-count">0</span> seat(s) · ₹<span id="total-price">0</span></p>
+        <button type="submit" id="book-now-btn" disabled class="px-6 py-3 rounded-full bg-primary hover:bg-pink-600 font-semibold disabled:opacity-50 disabled:cursor-not-allowed">Book Now</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  const form = document.getElementById('booking-form');
+  const input = document.getElementById('seat-numbers-input');
+  const countEl = document.getElementById('selected-count');
+  const priceEl = document.getElementById('total-price');
+  const bookBtn = document.getElementById('book-now-btn');
+  const pricePerTicket = {{ price_per_ticket }};
+  const selected = new Set();
+
+  document.querySelectorAll('.seat-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const seatId = this.getAttribute('data-seat');
+      if (selected.has(seatId)) {
+        selected.delete(seatId);
+        this.classList.remove('bg-primary', 'border-primary');
+        this.classList.add('border-gray-600');
+      } else {
+        selected.add(seatId);
+        this.classList.add('bg-primary', 'border-primary');
+        this.classList.remove('border-gray-600');
+      }
+      input.value = Array.from(selected).join(',');
+      countEl.textContent = selected.size;
+      priceEl.textContent = selected.size * pricePerTicket;
+      bookBtn.disabled = selected.size === 0;
+    });
+  });
+})();
+</script>
+{% endblock %}

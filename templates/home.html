@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}CineBooker – Home{% endblock %}
+
+{% block content %}
+<section class="grid lg:grid-cols-[3fr,2fr] gap-10 items-center mb-12">
+  <div>
+    <p class="uppercase text-xs tracking-[0.3em] text-gray-400 mb-3">CineBooker</p>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-4">
+      Book tickets in
+      <span class="text-primary">seconds</span>
+    </h1>
+    <p class="text-gray-300 text-sm sm:text-base max-w-xl mb-6">
+      Real-time seat availability, choose your date and showtime, and get instant confirmations.
+    </p>
+    <div class="flex gap-4">
+      <a href="{{ url_for('movie_list') }}" class="px-5 py-2.5 rounded-full bg-primary hover:bg-pink-600 text-sm font-semibold">Explore Movies</a>
+    </div>
+  </div>
+  <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-800/70 bg-[radial-gradient(circle_at_top,_#1f2937,_#020617)] h-72 sm:h-80 lg:h-96">
+    <div class="absolute inset-0 bg-[url('https://image.tmdb.org/t/p/original/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg')] bg-cover bg-center opacity-40"></div>
+    <div class="relative h-full flex flex-col justify-end p-6">
+      <h2 class="text-2xl font-bold">Now Showing</h2>
+      <a href="{{ url_for('movie_list') }}" class="inline-flex mt-3 px-4 py-2 rounded-full bg-primary hover:bg-pink-600 text-xs font-semibold w-fit">Book Tickets</a>
+    </div>
+  </div>
+</section>
+
+<section id="now-showing" class="mb-10">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-xl font-semibold">Now Showing</h2>
+    <a href="{{ url_for('movie_list') }}" class="text-xs text-primary hover:underline">View all</a>
+  </div>
+  <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+    {% for movie in movies %}
+    <div class="bg-cardBg/80 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+      <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="relative h-52 bg-gray-900 block">
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="w-full h-full object-cover" />
+        <span class="absolute top-3 left-3 text-[10px] px-2 py-0.5 rounded-full bg-black/70 text-gray-200">{{ movie.genre }}</span>
+      </a>
+      <div class="p-4 flex flex-col flex-1">
+        <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="font-semibold text-sm mb-1 line-clamp-2 hover:text-primary">{{ movie.title }}</a>
+        <p class="text-xs text-gray-400 mb-2">{{ movie.language }} · {{ movie.duration }}</p>
+        <p class="text-xs text-gray-400 mb-1">Showtime: {{ movie.show_time }}</p>
+        <p class="text-xs text-emerald-300 mb-3">Seats left: {{ movie.available_seats }}</p>
+        <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="mt-auto block w-full text-center px-3 py-2 rounded-full bg-primary hover:bg-pink-600 text-xs font-semibold">Book Ticket</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if tmdb_movies %}
+<section class="mt-12">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-xl font-semibold">Now Playing (TMDB)</h2>
+    <p class="text-xs text-gray-400">Live from API</p>
+  </div>
+  <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+    {% for movie in tmdb_movies %}
+    <div class="bg-cardBg/80 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+      <div class="relative h-52 bg-gray-900">
+        {% if movie.poster_url %}
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="w-full h-full object-cover" />
+        {% else %}
+        <div class="w-full h-full flex items-center justify-center text-xs text-gray-400">No poster</div>
+        {% endif %}
+      </div>
+      <div class="p-4 flex flex-col flex-1">
+        <h3 class="font-semibold text-sm mb-1 line-clamp-2">{{ movie.title }}</h3>
+        <p class="text-xs text-gray-400 mb-2">Now Playing · Demo</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Movies – CineBooker{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold">Movies</h1>
+</div>
+<div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+  {% for movie in movies %}
+  <div class="bg-cardBg/80 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+    <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="relative h-52 bg-gray-900 block">
+      <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="w-full h-full object-cover" />
+      <span class="absolute top-3 left-3 text-[10px] px-2 py-0.5 rounded-full bg-black/70 text-gray-200">{{ movie.genre }}</span>
+    </a>
+    <div class="p-4 flex flex-col flex-1">
+      <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="font-semibold text-sm mb-1 line-clamp-2 hover:text-primary">{{ movie.title }}</a>
+      <p class="text-xs text-gray-400 mb-2">{{ movie.language }} · {{ movie.duration }}</p>
+      <p class="text-xs text-gray-400 mb-1">Showtime: {{ movie.show_time }}</p>
+      <p class="text-xs text-emerald-300 mb-3">Seats left: {{ movie.available_seats }}</p>
+      <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="mt-auto block w-full text-center px-3 py-2 rounded-full bg-primary hover:bg-pink-600 text-xs font-semibold">Book Ticket</a>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-sm text-gray-400">No movies yet. Use Admin to add movies.</p>
+  {% endfor %}
+</div>
+{% if tmdb_movies %}
+<h2 class="text-lg font-semibold mt-10 mb-3">Now Playing (TMDB)</h2>
+<div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+  {% for movie in tmdb_movies %}
+  <div class="bg-cardBg/80 border border-gray-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+    <div class="relative h-52 bg-gray-900">
+      {% if movie.poster_url %}
+      <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="w-full h-full object-cover" />
+      {% else %}
+      <div class="w-full h-full flex items-center justify-center text-xs text-gray-400">No poster</div>
+      {% endif %}
+    </div>
+    <div class="p-4 flex flex-col flex-1">
+      <h3 class="font-semibold text-sm mb-1 line-clamp-2">{{ movie.title }}</h3>
+      <p class="text-xs text-gray-400">Live from TMDB – demo</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
