@@ -171,19 +171,35 @@ def login():
     return render_template("login.html")
 
 
-@app.route("/register", methods=["GET","POST"])
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    if request.method=="POST":
+    if request.method == "POST":
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
 
-        users_table.put_item(Item={
-            "user_id": get_next_id(users_table,"user_id"),
-            "username": request.form["username"],
-            "email": request.form["email"],
-            "password": request.form["password"],
-            "role": "user"
-        })
+        # Check for existing user (email or username)
+        existing_users = users_table.scan()["Items"]
+        for u in existing_users:
+            if u["email"] == email:
+                flash("Email already registered.", "error")
+                return redirect("/register")
+            if u["username"] == username:
+                flash("Username already taken.", "error")
+                return redirect("/register")
 
-        flash("Registered successfully","success")
+        # Always create NORMAL USER
+        users_table.put_item(
+            Item={
+                "user_id": get_next_id(users_table, "user_id"),
+                "username": username,
+                "email": email,
+                "password": password,  
+                "role": "user",       
+            }
+        )
+
+        flash("Registered successfully. Please log in.", "success")
         return redirect("/login")
 
     return render_template("register.html")
