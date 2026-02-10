@@ -7,8 +7,11 @@ import requests
 from datetime import date, timedelta
 from flask import Flask, render_template, redirect, url_for, request, session, flash
 from decimal import Decimal
+from flask_mail import Mail, Message
 from dotenv import load_dotenv
 import boto3
+from werkzeug.security import generate_password_hash, check_password_hash
+
 
 from db import users_table, movies_table, bookings_table
 
@@ -41,8 +44,40 @@ sns_client = boto3.client(
 )
 
 
+app.config["MAIL_SERVER"] = os.getenv("MAIL_SERVER")
+app.config["MAIL_PORT"] = int(os.getenv("MAIL_PORT"))
+app.config["MAIL_USERNAME"] = os.getenv("MAIL_USERNAME")
+app.config["MAIL_PASSWORD"] = os.getenv("MAIL_PASSWORD")
+app.config["MAIL_USE_TLS"] = os.getenv("MAIL_USE_TLS") == "True"
+app.config["MAIL_USE_SSL"] = False
 
-def send_booking_email(email, booking):
+mail = Mail(app)
+
+
+def send_user_ticket_email(email, booking):
+    html_body = render_template(
+        "ticket_confirmation.html",
+        movie_title=booking["movie_title"],
+        booking_date=booking["booking_date"],
+        show_time=booking["show_time"],
+        seats=", ".join(booking["seat_numbers"]),
+        total_price=booking["total_price"],
+        poster_url=booking.get("poster_url") or "https://via.placeholder.com/200x300"
+    )
+
+    msg = Message(
+        subject="🎟️ Your CineBooker Ticket is Confirmed",
+        sender=app.config["MAIL_USERNAME"],
+        recipients=[email],
+        html=html_body
+    )
+
+    mail.send(msg)
+
+
+
+
+def send_admin_booking_alert(booking):
     message = f"""
 🎬 CineBooker Booking Confirmed
 
@@ -108,6 +143,7 @@ def fetch_tmdb_now_playing(limit=8):
         params={"api_key": TMDB_API_KEY}
     )
     data = r.json()
+
     return [
         {
             "title": m["title"],
@@ -132,10 +168,12 @@ def fetch_tmdb_upcoming(limit=20):
     result = []
 
     for m in data.get("results", [])[:limit]:
+        poster_path = m.get("poster_path")
+
         result.append({
-            "title": m["title"],
-            "overview": m["overview"],
-            "poster_url": TMDB_IMG_BASE + m.get("poster_path", "")
+            "title": m.get("title"),
+            "overview": m.get("overview", ""),
+            "poster_url": TMDB_IMG_BASE + poster_path if poster_path else None
         })
 
     return result
@@ -161,11 +199,12 @@ def login():
         password = request.form["password"]
 
         for u in users_table.scan()["Items"]:
-            if u["email"]==email and u["password"]==password:
-                session["username"]=u["username"]
-                session["user_id"]=u["user_id"]
-                session["role"]=u["role"]
+            if u["email"] == email and check_password_hash(u["password"], password):
+                session["username"] = u["username"]
+                session["user_id"] = u["user_id"]
+                session["role"] = u["role"]
                 return redirect("/")
+
 
         flash("Invalid credentials","error")
     return render_template("login.html")
@@ -187,6 +226,9 @@ def register():
             if u["username"] == username:
                 flash("Username already taken.", "error")
                 return redirect("/register")
+            
+        
+        hashed_password = generate_password_hash(password)
 
         # Always create NORMAL USER
         users_table.put_item(
@@ -194,7 +236,7 @@ def register():
                 "user_id": get_next_id(users_table, "user_id"),
                 "username": username,
                 "email": email,
-                "password": password,  
+                "password": hashed_password,  
                 "role": "user",       
             }
         )
@@ -299,7 +341,7 @@ def confirm_booking(movie_id):
         Key={"movie_id": movie_id}
     ).get("Item")
 
-    send_booking_email(
+    send_user_ticket_email(
         user["email"],
         {
             "movie_title": movie["title"],
@@ -309,6 +351,16 @@ def confirm_booking(movie_id):
             "total_price": len(seats) * PRICE_PER_TICKET
         }
     )
+
+    send_admin_booking_alert({
+        "user_id": user["user_id"],
+        "movie_title": movie["title"],
+        "booking_date": request.form["booking_date"],
+        "show_time": request.form["show_time"],
+        "seat_numbers": seats,
+        "total_price": len(seats) * PRICE_PER_TICKET
+    })
+
 
     flash("Booking confirmed! Email sent.", "success")
     return redirect("/my-bookings")
@@ -346,7 +398,7 @@ def admin_dashboard():
         movies_table.put_item(Item={
             "movie_id": get_next_id(movies_table,"movie_id"),
             "title": request.form["title"],
-            "genre": request.form["genre"],
+            "genre": request.form["genre_ids[0].name"],
             "language": request.form["language"],
             "duration": request.form["duration"],
             "show_time": request.form["show_time"],
@@ -490,15 +542,15 @@ def admin_tmdb_add_movie():
     movies_table.put_item(Item={
         "movie_id": get_next_id(movies_table, "movie_id"),
         "title": request.form["title"],
-        "genre": request.form.get("genre") or "Unknown",
-        "language": request.form.get("language") or "English",
-        "duration": request.form.get("duration") or "N/A",
+        "genre": request.form.get('genre[genre_ids]') or "Unknown",
+        "language": request.form.get("original_language") or "English",
+        "duration": request.form.get("duration") or "3 hr",
         "show_time": request.form.get("show_time") or "7:30 PM",
         "available_seats": int(request.form.get("available_seats") or 100),
         "location": request.form.get("location") or "CineBooker Multiplex",
         "poster_url": request.form.get("poster_url"),
         "overview": request.form.get("overview"),
-        "rating": 0
+        "rating": request.form.get("vote_average")
     })
 
     flash("Movie added from TMDB.", "success")
