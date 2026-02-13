@@ -8,7 +8,7 @@
     <h2 class="text-sm font-semibold text-gray-400 mb-3">Available Timings</h2>
     <div class="space-y-2">
       {% for t in show_times %}
-        <a href="{{ url_for('seat_selection', movie_id=movie.movie_id, date=booking_date, time=t) }}" class="block w-full text-left px-4 py-2.5 rounded-lg border {% if t == show_time %}bg-primary border-primary text-white{% else %}border-gray-700 text-gray-300 hover:border-primary{% endif %}">
+        <a href="{{ url_for('booking_bp.seat_selection', movie_id=movie.movie_id, date=booking_date, time=t) }}" class="block w-full text-left px-4 py-2.5 rounded-lg border {% if t == show_time %}bg-primary border-primary text-white{% else %}border-gray-700 text-gray-300 hover:border-primary{% endif %}">
           {{ t }}
         </a>
       {% endfor %}
@@ -48,7 +48,7 @@
     </div>
 
     {# Form: hidden inputs + Book Now #}
-    <form id="booking-form" method="POST" action="{{ url_for('confirm_booking', movie_id=movie.movie_id) }}" class="mt-8">
+    <form id="booking-form" method="POST" action="{{ url_for('booking_bp.confirm_booking', movie_id=movie.movie_id) }}" class="mt-8">
       <input type="hidden" name="booking_date" value="{{ booking_date }}" />
       <input type="hidden" name="show_time" value="{{ show_time }}" />
       <input type="hidden" name="seat_numbers" id="seat-numbers-input" value="" />

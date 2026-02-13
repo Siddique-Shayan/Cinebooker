@@ -1,38 +1,34 @@
-{% extends "base.html" %} {% block title %}Login – CineBooker{% endblock %} {%
-block content %}
-<div
-  class="max-w-md mx-auto bg-cardBg/80 border border-gray-800 rounded-2xl shadow-xl p-6"
->
+{% extends "base.html" %}
+{% block title %}Login – CineBooker{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-cardBg/80 border border-gray-800 rounded-2xl shadow-xl p-6">
   <h1 class="text-xl font-semibold mb-4 text-center">Login</h1>
+
   <form method="POST" class="space-y-4">
     <div>
       <label class="block text-sm mb-1">Email</label>
-      <input
-        type="email"
-        name="email"
-        required
-        class="w-full px-3 py-2 rounded-md bg-black/40 border border-gray-700"
-      />
+      <input type="email" name="email" required
+             class="w-full px-3 py-2 rounded-md bg-black/40 border border-gray-700" />
     </div>
+
     <div>
       <label class="block text-sm mb-1">Password</label>
-      <input
-        type="password"
-        name="password"
-        required
-        class="w-full px-3 py-2 rounded-md bg-black/40 border border-gray-700"
-      />
+      <input type="password" name="password" required
+             class="w-full px-3 py-2 rounded-md bg-black/40 border border-gray-700" />
     </div>
-    <button
-      type="submit"
-      class="w-full px-3 py-2 rounded-md bg-primary hover:bg-pink-600 text-sm font-semibold"
-    >
+
+    <button type="submit"
+            class="w-full px-3 py-2 rounded-md bg-primary hover:bg-pink-600 text-sm font-semibold">
       Login
     </button>
   </form>
+
   <p class="mt-4 text-xs text-center text-gray-400">
     No account?
-    <a href="{{ url_for('register') }}" class="text-primary">Sign up</a>
+    <a href="{{ url_for('auth_bp.register') }}" class="text-primary">
+      Sign up
+    </a>
   </p>
 </div>
 {% endblock %}

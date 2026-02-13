@@ -29,6 +29,6 @@
   </div>
 {% else %}
   <p class="text-gray-400">You have no bookings yet.</p>
-  <a href="{{ url_for('movie_list') }}" class="inline-block mt-4 px-4 py-2 rounded-full bg-primary hover:bg-pink-600 text-sm font-semibold">Browse Movies</a>
+  <a href="{{ url_for('movie_bp.movie_list') }}" class="inline-block mt-4 px-4 py-2 rounded-full bg-primary hover:bg-pink-600 text-sm font-semibold">Browse Movies</a>
 {% endif %}
 {% endblock %}

@@ -45,7 +45,7 @@
       <input type="number" name="rating" step="0.1" min="0" max="10" value="{{ movie.rating if movie else '' }}" class="w-full px-3 py-2 rounded-md bg-black/40 border border-gray-700" />
     </div>
     <div class="md:col-span-2 flex justify-end gap-3">
-      <a href="{{ url_for('admin_dashboard') }}" class="px-3 py-2 rounded-full border border-gray-700 text-xs">Cancel</a>
+      <a href="{{ url_for('admin_bp.admin_dashboard') }}" class="px-3 py-2 rounded-full border border-gray-700 text-xs">Cancel</a>
       <button type="submit" class="px-4 py-2 rounded-full bg-primary text-xs font-semibold">Save</button>
     </div>
   </form>
