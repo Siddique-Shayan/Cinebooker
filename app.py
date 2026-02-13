@@ -406,7 +406,7 @@ def admin_dashboard():
             "location": request.form["location"],
             "poster_url": request.form["poster_url"],
             "overview": request.form["overview"],
-            "rating": float(request.form["rating"])
+            "rating": Decimal(request.form["rating"])
         })
 
     return render_template(
@@ -439,7 +439,7 @@ def admin_new_movie():
             "location": request.form.get("location"),
             "poster_url": request.form.get("poster_url"),
             "overview": request.form.get("overview"),
-            "rating": float(request.form.get("rating") or 0),
+            "rating": Decimal(request.form.get("rating") or 0),
         })
 
         flash("Movie created.", "success")
@@ -550,7 +550,7 @@ def admin_tmdb_add_movie():
         "location": request.form.get("location") or "CineBooker Multiplex",
         "poster_url": request.form.get("poster_url"),
         "overview": request.form.get("overview"),
-        "rating": request.form.get("vote_average")
+        "rating": Decimal(request.form.get("vote_average") or "0"),
     })
 
     flash("Movie added from TMDB.", "success")
